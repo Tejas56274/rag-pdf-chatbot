@@ -1,16 +1,24 @@
 from dotenv import load_dotenv
 import os
+import sys
 from groq import Groq
 
+# Load environment variables from a .env file if present.
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key:
+    sys.stderr.write("Error: GROQ_API_KEY environment variable not set. Please set it before running the test.\n")
+    sys.exit(1)
 
-response = client.chat.completions.create(
-    model="llama-3.3-70b-versatile",
-    messages=[
-        {"role": "user", "content": "Hello"}
-    ]
-)
+client = Groq(api_key=api_key)
 
-print(response.choices[0].message.content)
+try:
+    response = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[{"role": "user", "content": "Hello"}],
+    )
+    print(response.choices[0].message.content)
+except Exception as e:
+    sys.stderr.write(f"Groq API request failed: {e}\n")
+    sys.exit(1)
